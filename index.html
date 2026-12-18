@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevCraft — Web Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --accent: #ff5a1f;
+      --text: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.72);
+      --text-soft: rgba(255, 255, 255, 0.56);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --container-max: 1240px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: #000;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #000;
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    #frame-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 0;
+      background-color: #000;
+      pointer-events: none;
+    }
+
+    .page-layer {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding-left: clamp(24px, 5vw, 64px);
+      padding-right: clamp(24px, 5vw, 64px);
+    }
+
+    /* Section 1: Hero + Navbar + Pillars */
+    .hero-section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: 28px;
+      padding-bottom: 52px;
+      background: transparent;
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand-mark {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: clamp(20px, 3vw, 40px);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(18px, 2.5vw, 34px);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.88);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 6px 6px 20px;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .pill-btn--light {
+      background: #ffffff;
+      color: #111111;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    .pill-btn--accent {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 10px 28px rgba(255, 90, 31, 0.3);
+    }
+
+    .pill-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pill-btn--light .pill-icon {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .pill-btn--accent .pill-icon {
+      background: #ffffff;
+      color: var(--accent);
+    }
+
+    .hero-main {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: end;
+      gap: clamp(32px, 5vw, 64px);
+      padding-top: clamp(56px, 9vh, 110px);
+      padding-bottom: clamp(48px, 7vh, 88px);
+    }
+
+    .hero-eyebrow {
+      margin: 0 0 14px;
+      font-size: clamp(1.05rem, 1.45vw, 1.35rem);
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(3.1rem, 7.2vw, 6.1rem);
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: -0.035em;
+      color: var(--text);
+      text-shadow: 0 6px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .hero-copy-block {
+      justify-self: end;
+      max-width: 360px;
+      padding-bottom: 8px;
+    }
+
+    .hero-subhead {
+      margin: 0 0 14px;
+      font-size: clamp(1.3rem, 1.9vw, 1.7rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.72);
+    }
+
+    .hero-desc {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.75);
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      padding-top: 24px;
+    }
+
+    .pillar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pillar-num {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .pillar-label {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Section 2: Behind the Designs + 3 Cards */
+    .about-section {
+      padding: clamp(72px, 10vh, 118px) 0 clamp(84px, 11vh, 128px);
+      background: transparent;
+    }
+
+    .about-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(32px, 5vw, 72px);
+      align-items: start;
+      margin-bottom: clamp(48px, 7vh, 72px);
+    }
+
+    .section-eyebrow {
+      margin: 0 0 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .about-title {
+      margin: 0;
+      font-size: clamp(2.15rem, 4.1vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      text-shadow: 0 4px 26px rgba(0, 0, 0, 0.72);
+    }
+
+    .about-right {
+      padding-top: 8px;
+      max-width: 470px;
+      justify-self: end;
+    }
+
+    .about-lead {
+      margin: 0 0 34px;
+      font-size: clamp(1.05rem, 1.5vw, 1.32rem);
+      font-weight: 500;
+      line-height: 1.45;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.75);
+    }
+
+    .about-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .about-cta-note {
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: var(--text-soft);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .projects-label {
+      margin: 0 0 20px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(16px, 2.2vw, 26px);
+    }
+
+    .showcase-card {
+      position: relative;
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      border-radius: 22px;
+      overflow: hidden;
+      aspect-ratio: 4 / 4.45;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.48);
+      cursor: pointer;
+    }
+
+    .showcase-card img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .showcase-card:hover img {
+      transform: scale(1.045);
+    }
+
+    .card-arrow {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: background-color 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+      z-index: 2;
+    }
+
+    .showcase-card:hover .card-arrow {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translate(2px, -2px);
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 40px 20px 18px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0));
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 2;
+    }
+
+    .showcase-card:hover .card-overlay,
+    .showcase-card:focus-visible .card-overlay {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    @media (max-width: 960px) {
+
+      .hero-main,
+      .about-header {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy-block,
+      .about-right {
+        justify-self: start;
+      }
+
+      .pillars-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+
+      .pillars-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+    }
+
+    .whatsapp-float {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #25d366;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(37, 211, 102, 0.38), 0 4px 12px rgba(0, 0, 0, 0.45);
+      z-index: 20;
+      text-decoration: none;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .whatsapp-float:hover {
+      transform: translateY(-2px) scale(1.06);
+      background: #22c35e;
+      box-shadow: 0 16px 36px rgba(37, 211, 102, 0.5), 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (max-width: 640px) {
+      .whatsapp-float {
+        right: 16px;
+        bottom: 16px;
+        width: 60px;
+        height: 60px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="frame-canvas"></canvas>
+
+  <div class="page-layer">
+    <section id="home" class="hero-section">
+      <div class="container">
+        <header class="navbar">
+          <a href="#home" class="brand-mark">Sk Hamza</a>
+
+          <nav class="nav-right" aria-label="Primary Navigation">
+            <ul class="nav-links">
+              <li><a href="#home">Home</a></li>
+              <li><a href="#about">About</a></li>
+              <li><a href="#projects">Projects</a></li>
+            </ul>
+            <a href="./contact.html" class="pill-btn pill-btn--light">
+              <span>Contact to us</span>
+              <span class="pill-icon" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 8H13M13 8L8.5 3.5M13 8L8.5 12.5" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </a>
+          </nav>
+        </header>
+      </div>
+
+      <div class="container hero-main">
+        <div>
+          <p class="hero-eyebrow">Hey, I'm a</p>
+          <h1 class="hero-title">Web<br />Developer</h1>
+        </div>
+
+        <div class="hero-copy-block">
+          <h2 class="hero-subhead">Websites built to<br />attract and sell.</h2>
+          <p class="hero-desc">From high-converting landing pages to full online<br />stores, I build and sell
+            ready-to-launch websites.</p>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="pillars-grid">
+          <div class="pillar-item">
+            <span class="pillar-num">#01</span>
+            <span class="pillar-label">Custom Websites</span>
+          </div>
+          <div class="pillar-item">
+            <span class="pillar-num">#02</span>
+            <span class="pillar-label">Landing Pages</span>
+          </div>
+          <div class="pillar-item">
+            <span class="pillar-num">#03</span>
+            <span class="pillar-label">E-Commerce Stores</span>
+          </div>
+          <div class="pillar-item">
+            <span class="pillar-num">#04</span>
+            <span class="pillar-label">Website Redesign</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="about-section">
+      <div class="container">
+        <div class="about-header">
+          <div>
+            <p class="section-eyebrow">Websites For Sale</p>
+            <h2 class="about-title">Building<br />Websites That<br />Grow Your Business</h2>
+          </div>
+
+          <div class="about-right">
+            <p class="about-lead">
+              I'm a web developer specializing in<br />
+              fast, modern websites you can buy<br />
+              and launch for your business.
+            </p>
+
+            <div class="about-cta-row">
+              <p class="about-cta-note">Want a Website Built<br />for Your Brand?</p>
+              <a href="./contact.html" class="pill-btn pill-btn--accent">
+                <span>Contact to us</span>
+                <span class="pill-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 8H13M13 8L8.5 3.5M13 8L8.5 12.5" stroke="currentColor" stroke-width="1.8"
+                      stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div id="projects">
+          <h3 class="projects-label">View Our Projects</h3>
+          <div class="cards-grid">
+            <!-- PROJECT 1: Paste your project URL in href="..." and your photo path/URL in src="..." -->
+            <a class="showcase-card" href="https://hoorfabin.ai.studio" target="_blank" rel="noopener noreferrer">
+              <img src="./assets/project-1.jpg" alt="Hoor Fab Ethnic Wear Website" loading="eager"
+                style="object-position: center top;" />
+              <span class="card-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <div class="card-overlay">
+                <span class="card-tag">E-Commerce Website</span>
+                <span class="card-title">Hoor Fab — View Live</span>
+              </div>
+            </a>
+
+            <!-- PROJECT 2: Paste your project URL in href="..." and your photo path/URL in src="..." -->
+            <a class="showcase-card" href=" https://hamza-clinic-93628391409.asia-southeast1.run.app
+              " target="_blank" rel="noopener noreferrer">
+              <img src="./assets/project-2.jpg" alt="Hamza Clinic Healthcare Website" loading="eager"
+                style="object-position: center top;" />
+              <span class="card-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <div class="card-overlay">
+                <span class="card-tag">Healthcare Website</span>
+                <span class="card-title">Hamza Clinic — View Live</span>
+              </div>
+            </a>
+
+            <!-- PROJECT 3: Paste your project URL in href="..." and your photo path/URL in src="..." -->
+            <a class="showcase-card" href="https://lazeezo-food.ai.studio" target="_blank" rel="noopener noreferrer">
+              <img src="./assets/project-3.jpg" alt="Lazeezo Food Ordering Website" loading="eager"
+                style="object-position: center top;" />
+              <span class="card-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <div class="card-overlay">
+                <span class="card-tag">Food &amp; Ordering Website</span>
+                <span class="card-title">Lazeezo — View Live</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <a class="whatsapp-float" href="https://wa.me/918100032281" target="_blank" rel="noopener noreferrer"
+    aria-label="Chat on WhatsApp">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path
+        d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.08c-.25.7-1.43 1.34-1.97 1.42-.51.08-1.15.11-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.6-.37.8-.37.2 0 .4 0 .58.01.19.01.44-.07.69.53.25.6.86 2.09.93 2.24.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.31-.13.61.18.3.79 1.3 1.7 2.11 1.17 1.04 2.15 1.36 2.45 1.51.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.75.83 2.05.98.3.15.5.22.57.34.08.13.08.73-.17 1.43z" />
+    </svg>
+  </a>
+
+  <script src="./scroll-animation.js"></script>
+</body>
+
+</html>
